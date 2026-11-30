@@ -1,0 +1,64 @@
+name: Unstoppable Domains Sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ipv4:
+        description: "Optional IPv4 to point @, www, and api (leave blank to read-only check)"
+        required: false
+        default: ""
+
+jobs:
+  sync-ud-dns:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read & Optionally Update alibamunation.com DNS
+        env:
+          UD_API_KEY: ${{ secrets.UD_API_KEY }}
+          TARGET_IPV4: ${{ github.event.inputs.target_ipv4 }}
+        run: |
+          python3 - << 'EOF'
+          import os, urllib.request, json
+
+          api_key = os.environ["UD_API_KEY"]
+          target_ip = os.environ["TARGET_IPV4"].strip()
+          headers = {
+              "Authorization": f"Bearer {api_key}",
+              "Content-Type": "application/json",
+          }
+
+          req = urllib.request.Request(
+              "https://api.unstoppabledomains.com/mcp/v1/actions/ud_dns_records_list",
+              data=json.dumps({"domain": "alibamunation.com"}).encode(),
+              headers=headers,
+              method="POST",
+          )
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read().decode())
+              records = data.get("records", [])
+
+          print("Connected to Unstoppable Domains! Current records for alibamunation.com:")
+          for r in records:
+              print(f"  {r.get('type')} | {r.get('name')} -> {r.get('values')} (id={r.get('id')})")
+
+          if target_ip:
+              updates = [
+                  {
+                      "domain": "alibamunation.com",
+                      "recordId": r["id"],
+                      "values": [target_ip],
+                      "ttl": 3600,
+                  }
+                  for r in records
+                  if r.get("type") == "A" and r.get("name") in ("@", "www", "api")
+              ]
+              if updates:
+                  upd_req = urllib.request.Request(
+                      "https://api.unstoppabledomains.com/mcp/v1/actions/ud_dns_record_update",
+                      data=json.dumps({"records": updates}).encode(),
+                      headers=headers,
+                      method="POST",
+                  )
+                  with urllib.request.urlopen(upd_req) as upd_resp:
+                      print("DNS Updated:", upd_resp.read().decode())
+          EOF
