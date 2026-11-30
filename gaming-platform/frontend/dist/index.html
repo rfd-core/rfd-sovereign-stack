@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alibamu Nation  Social Sweepstakes Lobby</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Dual-Currency Wallet Bar -->
+  <header class="border-b border-amber-500/20 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center font-bold text-amber-400">AN</div>
+        <div>
+          <h1 class="font-bold tracking-wider text-amber-400 text-lg leading-none">ALIBAMU NATION</h1>
+          <span class="text-xs text-slate-400">Social Sweepstakes Entertainment</span>
+        </div>
+      </div>
+
+      <!-- GC / SC Mode Toggle -->
+      <div class="flex items-center bg-slate-950 p-1 rounded-full border border-slate-800">
+        <button id="btn-mode-gc" onclick="setMode('GC')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 transition">
+          GC <span id="bal-gc">10,000.00</span>
+        </button>
+        <button id="btn-mode-sc" onclick="setMode('SC')" class="px-4 py-1.5 rounded-full text-xs font-bold text-emerald-400 hover:text-emerald-300 transition">
+          SC <span id="bal-sc">1.00</span>
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="claimDailySC()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/30">
+          +0.25 Daily Free SC
+        </button>
+        <button id="btn-redeem" onclick="openModal('redeem-modal')" class="hidden px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400">
+          Redeem SC
+        </button>
+        <button id="btn-auth" onclick="openModal('auth-modal')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold hover:bg-slate-700">
+          Sign In / Join
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Lobby Content -->
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
+    <div id="toast" class="hidden mb-6 p-3 rounded-lg border text-sm font-medium"></div>
+
+    <!-- Banner -->
+    <section class="rounded-2xl bg-gradient-to-r from-slate-900 via-amber-950/30 to-slate-900 border border-amber-500/30 p-6 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">No Purchase Necessary  18+ Eligible States</span>
+        <h2 class="text-2xl font-bold text-white">Play With Gold Coins or Redeemable Sweepstakes Coins</h2>
+        <p class="text-sm text-slate-300 mt-1">Claim 0.25 Free SC every day via AMOE. 1.00 Played-Through SC = $1.00 USD prize value (50.00 SC minimum).</p>
+      </div>
+      <div class="flex gap-3 shrink-0">
+        <button onclick="openModal('rules-modal')" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">
+          Official Rules
+        </button>
+        <button onclick="openModal('auth-modal')" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+          Claim 10,000 GC + 1 SC
+        </button>
+      </div>
+    </section>
+
+    <!-- Game Grid -->
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-slate-200">Featured Sweepstakes Titles</h3>
+      <span id="active-mode-label" class="text-xs font-semibold px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
+        Playing in Gold Coin (GC) Fun Mode
+      </span>
+    </div>
+
+    <div id="game-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500 px-4">
+    <p>NO PURCHASE NECESSARY. Void where prohibited (excluded in 24 restricted jurisdictions). Must be 18+. Gold Coins have no monetary value.</p>
+    <p class="mt-1"><button onclick="openModal('rules-modal')" class="underline hover:text-slate-300">Official Sweepstakes Rules &amp; AMOE Details</button></p>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 bg-black/75 z-40 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-amber-400">Player Account</h3>
+        <button onclick="closeModal('auth-modal')" class="text-slate-400 hover:text-white"></button>
+      </div>
+      <div class="flex gap-2 mb-4">
+        <button onclick="switchAuthTab('register')" id="tab-reg" class="flex-1 py-1.5 rounded bg-amber-500 text-slate-950 text-xs font-bold">Create Account</button>
+        <button onclick="switchAuthTab('login')" id="tab-log" class="flex-1 py-1.5 rounded bg-slate-800 text-slate-300 text-xs font-bold">Sign In</button>
+      </div>
+      <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3">
+        <input id="auth-email" type="email" required placeholder="Email Address" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="auth-username" type="text" placeholder="Username" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="auth-password" type="password" required placeholder="Password" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <div id="reg-extra" class="grid grid-cols-2 gap-2">
+          <input id="auth-dob" type="date" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-slate-300" />
+          <input id="auth-state" type="text" maxlength="2" placeholder="State (e.g. TX)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm uppercase" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Redeem Modal -->
+  <div id="redeem-modal" class="hidden fixed inset-0 bg-black/75 z-40 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-emerald-400">Redeem Sweepstakes Coins</h3>
+        <button onclick="closeModal('redeem-modal')" class="text-slate-400 hover:text-white"></button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">Redeemable SC (after 1x playthrough): <strong id="redeemable-avail" class="text-white">0.00 SC</strong> (Min: 50.00 SC)</p>
+      <form onsubmit="submitRedeem(event)" class="space-y-3">
+        <input id="redeem-amount" type="number" step="0.01" min="50" required placeholder="Amount SC (min 50.00)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <select id="redeem-method" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+          <option value="ACH">ACH Bank Transfer ($1.00 / SC)</option>
+          <option value="GIFT_CARD">Instant Digital Gift Card ($1.00 / SC)</option>
+        </select>
+        <input id="redeem-dest" type="text" required placeholder="Account / Payout Email" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">Submit Redemption</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Official Rules Modal -->
+  <div id="rules-modal" class="hidden fixed inset-0 bg-black/75 z-40 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-lg text-amber-400">Official Sweepstakes Rules</h3>
+        <button onclick="closeModal('rules-modal')" class="text-slate-400 hover:text-white"></button>
+      </div>
+      <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
+        <p><strong>1. No Purchase Necessary:</strong> Players may obtain Sweepstakes Coins (SC) for free via Daily Login AMOE (0.25 SC/day), mail-in requests, or promotional giveaways.</p>
+        <p><strong>2. Dual Currencies:</strong> Gold Coins (GC) are for entertainment only and hold zero cash value. Sweepstakes Coins (SC) won through gameplay (1x playthrough requirement) may be redeemed for prizes at 1.00 SC = $1.00 USD (minimum 50.00 SC).</p>
+        <p><strong>3. Eligibility:</strong> Open to legal residents of eligible U.S. jurisdictions aged 18+. Excluded in AL, AR, AZ, CA, CT, DE, GA, ID, IN, KY, LA, MD, MI, MN, MS, MT, NV, NJ, NY, OH, PA, TN, UT, and WA.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "https://api.alibamunation.com";
+    let mode = "GC";
+    let authMode = "register";
+    let token = localStorage.getItem("alibamu_token") || "";
+
+    const GAMES = [
+      { id: "sovereign-sun", title: "Sovereign Sun Hold & Spin", category: "Slots  96.4% RTP", tag: "POPULAR" },
+      { id: "mound-builders-gold", title: "Mound Builders Fortune", category: "Cascading Reels  96.1% RTP", tag: "NEW" },
+      { id: "red-feather-keno", title: "Red Feather Keno", category: "Instant Win  97.0% RTP", tag: "INSTANT" },
+      { id: "river-spirit-blackjack", title: "River Spirit Blackjack", category: "Table  99.4% RTP", tag: "CLASSIC" },
+      { id: "thunderbird-jackpot", title: "Thunderbird Mega Ways", category: "High Volatility  96.2% RTP", tag: "JACKPOT" },
+      { id: "tehuti-oracle-wheel", title: "Oracle Wheel Multipliers", category: "Bonus Wheel  96.5% RTP", tag: "FEATURED" }
+    ];
+
+    function renderGames() {
+      const grid = document.getElementById("game-grid");
+      grid.innerHTML = GAMES.map(g => `
+        <div class="rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-5 flex flex-col justify-between transition">
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${g.tag}</span>
+              <span class="text-xs text-slate-400">${mode} Mode</span>
+            </div>
+            <h4 class="font-bold text-white text-base">${g.title}</h4>
+            <p class="text-xs text-slate-400 mt-1">${g.category}</p>
+          </div>
+          <button onclick="launchGame('${g.title}')" class="mt-5 w-full py-2 rounded-lg font-bold text-xs ${mode === 'GC' ? 'bg-amber-500 text-slate-950 hover:bg-amber-400' : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'}">
+            Play in ${mode}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      const gcBtn = document.getElementById("btn-mode-gc");
+      const scBtn = document.getElementById("btn-mode-sc");
+      const label = document.getElementById("active-mode-label");
+      if (mode === "GC") {
+        gcBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 transition";
+        scBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold text-emerald-400 transition";
+        label.textContent = "Playing in Gold Coin (GC) Fun Mode";
+      } else {
+        scBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950 transition";
+        gcBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold text-amber-400 transition";
+        label.textContent = "Playing in Sweepstakes Coin (SC) Promotional Mode";
+      }
+      renderGames();
+    }
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `mb-6 p-3 rounded-lg border text-sm font-medium ${ok ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300' : 'bg-rose-950/70 border-rose-500/40 text-rose-300'}`;
+      el.classList.remove("hidden");
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function switchAuthTab(tab) {
+      authMode = tab;
+      document.getElementById("auth-username").classList.toggle("hidden", tab === "login");
+      document.getElementById("reg-extra").classList.toggle("hidden", tab === "login");
+      document.getElementById("tab-reg").className = tab === "register" ? "flex-1 py-1.5 rounded bg-amber-500 text-slate-950 text-xs font-bold" : "flex-1 py-1.5 rounded bg-slate-800 text-slate-300 text-xs font-bold";
+      document.getElementById("tab-log").className = tab === "login" ? "flex-1 py-1.5 rounded bg-amber-500 text-slate-950 text-xs font-bold" : "flex-1 py-1.5 rounded bg-slate-800 text-slate-300 text-xs font-bold";
+    }
+
+    async function refreshWallet() {
+      if (!token) return;
+      const res = await fetch(`${API}/cashier/wallet`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const w = await res.json();
+      document.getElementById("bal-gc").textContent = w.gc_balance.toLocaleString("en-US", { minimumFractionDigits: 2 });
+      document.getElementById("bal-sc").textContent = w.sc_total.toFixed(2);
+      document.getElementById("redeemable-avail").textContent = `${w.sc_redeemable.toFixed(2)} SC`;
+      document.getElementById("btn-auth").textContent = `@${w.username}`;
+      document.getElementById("btn-redeem").classList.remove("hidden");
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const body = {
+        email: document.getElementById("auth-email").value,
+        password: document.getElementById("auth-password").value
+      };
+      if (authMode === "register") {
+        body.username = document.getElementById("auth-username").value;
+        body.dob = document.getElementById("auth-dob").value;
+        body.state_code = document.getElementById("auth-state").value;
+      }
+      const res = await fetch(`${API}/auth/${authMode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.detail || "Authentication failed.", false);
+      token = data.access_token;
+      localStorage.setItem("alibamu_token", token);
+      closeModal("auth-modal");
+      showToast(`Welcome, ${data.user.username}! Wallet active.`);
+      refreshWallet();
+    }
+
+    async function claimDailySC() {
+      if (!token) return openModal("auth-modal");
+      const res = await fetch(`${API}/cashier/claim-daily-sc`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.detail || "Unable to claim daily SC.", false);
+      showToast(`Credited +${data.credited_sc} Free SC! New SC balance: ${data.sc_total.toFixed(2)}`);
+      refreshWallet();
+    }
+
+    async function submitRedeem(e) {
+      e.preventDefault();
+      const res = await fetch(`${API}/cashier/redeem`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          amount_sc: parseFloat(document.getElementById("redeem-amount").value),
+          payout_method: document.getElementById("redeem-method").value,
+          destination_tag: document.getElementById("redeem-dest").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.detail || "Redemption error.", false);
+      closeModal("redeem-modal");
+      showToast(`Redemption ${data.reference_id} submitted for $${data.usd_value.toFixed(2)} USD.`);
+      refreshWallet();
+    }
+
+    function launchGame(title) {
+      if (!token) return openModal("auth-modal");
+      showToast(`Launching ${title} in ${mode} mode  RGS session signed.`);
+    }
+
+    renderGames();
+    refreshWallet();
+  </script>
+</body>
+</html>

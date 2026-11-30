@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from app.auth import router as auth_router
+from app.cashier import router as cashier_router
 from fastapi.middleware.cors import CORSMiddleware
 from app.amoe import router as amoe_router
 from app.compliance import seed_restricted_states
@@ -37,3 +39,6 @@ app.include_router(amoe_router)
 @app.get("/health")
 async def health():
     return {"status": "ok", "platform": "alibamunation.com"}
+
+app.include_router(auth_router)
+app.include_router(cashier_router)
