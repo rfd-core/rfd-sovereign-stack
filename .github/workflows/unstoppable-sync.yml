@@ -50,7 +50,7 @@ jobs:
                       "ttl": 3600,
                   }
                   for r in records
-                  if r.get("type") == "A" and r.get("name") in ("@", "www", "api")
+                  if r.get("type") == "A" 
               ]
               if updates:
                   upd_req = urllib.request.Request(
