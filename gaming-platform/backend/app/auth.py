@@ -15,8 +15,8 @@ router = APIRouter(prefix="/auth", tags=["Authentication & Compliance"])
 
 # 24 Restricted Jurisdictions (Sweepstakes Excluded States)
 RESTRICTED_STATES = {
-    "AL", "AR", "AZ", "CA", "CT", "DE", "GA", "ID", "IN", "KY", "LA", "MD",
-    "MI", "MN", "MS", "MT", "NV", "NJ", "NY", "OH", "PA", "TN", "UT", "WA"
+    "AZ", "CA", "CT", "DE", "FL", "IA", "ID", "IL", "IN", "LA", "MD", "ME",
+    "MI", "MN", "MS", "MT", "NV", "NJ", "NY", "OK", "PA", "RI", "TN", "WA", "WV"
 }
 
 
@@ -72,10 +72,10 @@ async def register_player(payload: RegisterRequest, db: AsyncSession = Depends(g
 
     today = date.today()
     age = today.year - payload.dob.year - ((today.month, today.day) < (payload.dob.month, payload.dob.day))
-    if age < 18:
+    if age < 21:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Players must be at least 18 years of age.",
+            detail="Players must be at least 21 years of age.",
         )
 
     existing = await db.execute(
