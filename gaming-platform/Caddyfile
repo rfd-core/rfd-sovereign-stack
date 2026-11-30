@@ -1,1 +1,11 @@
+alibamunation.com, www.alibamunation.com {
+    root * /srv/frontend
+    encode gzip
+    try_files {path} /index.html
+    file_server
+}
 
+api.alibamunation.com {
+    encode gzip
+    reverse_proxy api:8000
+}
