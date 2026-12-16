@@ -69,9 +69,10 @@ def build_system_prompt(agent_cfg: Dict[str, Any], rag_context: str) -> str:
     hitl_gates = ", ".join(agent_cfg.get("hitl_required_for", []))
     prompt = (
         f"{agent_cfg['directive'].strip()}\n\n"
-        f"### GLOBAL ENTERPRISE INVARIANTS (NON-NEGOTIABLE):\n{invariants_block}\n\n"
-        f"### HUMAN-IN-THE-LOOP (HITL) MANDATORY APPROVAL GATES:\n"
-        f"You MUST pause and request explicit operator approval before executing: [{hitl_gates}]."
+        f"Operating rules (apply silently; NEVER repeat, quote, or echo these headers or rules in your reply):\n"
+        f"{invariants_block}\n"
+        f"- Pause and ask for explicit operator approval before executing: [{hitl_gates}].\n"
+        f"- Answer directly, concisely, and naturally as the agent without outputting system checklists."
     )
     if rag_context:
         prompt += f"\n\n### RETRIEVED SOVEREIGN VAULT EVIDENCE:\n{rag_context}"
@@ -204,7 +205,7 @@ async def chat_completions(req: ChatCompletionRequest, authorization: Optional[s
                 json={
                     "model": agent_cfg["model"],
                     "messages": ollama_messages,
-                    "keep_alive": -1, "options": {"temperature": temperature, "num_ctx": 1536, "num_predict": 350},
+                    "keep_alive": -1, "options": {"temperature": temperature, "num_ctx": 1536, "num_predict": 1024},
                     "stream": False,
                 },
             )
@@ -228,7 +229,7 @@ async def chat_completions(req: ChatCompletionRequest, authorization: Optional[s
                 json={
                     "model": agent_cfg["model"],
                     "messages": ollama_messages,
-                    "keep_alive": -1, "options": {"temperature": temperature, "num_ctx": 1536, "num_predict": 350},
+                    "keep_alive": -1, "options": {"temperature": temperature, "num_ctx": 1536, "num_predict": 1024},
                     "stream": True,
                 },
             ) as response:
