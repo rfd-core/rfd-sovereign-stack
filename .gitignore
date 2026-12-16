@@ -7,3 +7,5 @@ vault_sync/
 __pycache__/
 *.pyc
 .DS_Store
+node_modules/
+node_modules/
