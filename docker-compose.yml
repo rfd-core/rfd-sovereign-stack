@@ -113,6 +113,13 @@ services:
     networks:
       - sovereign_public
 
+  kokoro-tts:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+    container_name: sovereign_kokoro_tts
+    restart: unless-stopped
+    networks:
+      - sovereign_internal
+
 volumes:
   caddy_data:
     external: true
