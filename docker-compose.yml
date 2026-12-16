@@ -120,6 +120,24 @@ services:
     networks:
       - sovereign_internal
 
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: sovereign_n8n
+    restart: unless-stopped
+    environment:
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - GENERIC_TIMEZONE=America/New_York
+      - TZ=America/New_York
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_VERSION_NOTIFICATIONS_ENABLED=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - sovereign_internal
+      - sovereign_public
+
 volumes:
   caddy_data:
     external: true
@@ -131,3 +149,4 @@ volumes:
     external: true
   chroma_data:
     external: true
+  n8n_data:
