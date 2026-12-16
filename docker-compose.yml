@@ -1,0 +1,126 @@
+networks:
+  sovereign_public:
+    driver: bridge
+  sovereign_internal:
+    driver: bridge
+    internal: true
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: sovereign_webui
+    restart: unless-stopped
+    environment:
+      - ENABLE_SIGNUP=false
+      - ENABLE_OLLAMA_API=false
+      - OPENAI_API_BASE_URL=http://sebek-api:8000/v1
+      - OPENAI_API_KEY=${RFD_AGENT_SECRET}
+      - WEBUI_SECRET_KEY=${OPENWEBUI_SECRET_KEY}
+      - WEBUI_URL=https://${AI_DOMAIN}
+    volumes:
+      - open_webui:/app/backend/data
+    networks:
+      - sovereign_internal
+      - sovereign_public
+    depends_on:
+      - sebek-api
+
+  command-api:
+    image: node:20-alpine
+    container_name: command-api
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install --legacy-peer-deps && npx tsx server.ts"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - CF_ACCESS_TEAM_DOMAIN=${CF_ACCESS_TEAM_DOMAIN}
+      - CF_ACCESS_AUD=${CF_ACCESS_AUD}
+      - RFD_AGENT_SECRET=${RFD_AGENT_SECRET}
+    volumes:
+      - /opt/redfeatherdynasty/command-api:/app
+      - /opt/sovereign-stack/command-api-data:/app/data
+    networks:
+      - sovereign_internal
+      - sovereign_public
+
+  sebek-api:
+    image: python:3.11-slim
+    container_name: sebek-api
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "pip install --no-cache-dir -r requirements.txt && uvicorn api:app --host 0.0.0.0 --port 8000"
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL}
+      - CHROMA_BASE_URL=${CHROMA_BASE_URL}
+      - COMMAND_API_URL=${COMMAND_API_URL}
+      - RFD_AGENT_SECRET=${RFD_AGENT_SECRET}
+      - VULTR_INFERENCE_API_KEY=${VULTR_INFERENCE_API_KEY}
+      - VULTR_INFERENCE_BASE_URL=${VULTR_INFERENCE_BASE_URL}
+      - DEFAULT_CLOUD_MODEL=${DEFAULT_CLOUD_MODEL}
+    volumes:
+      - /opt/sovereign-stack/sebek:/app
+      - /opt/sovereign-stack/directives:/opt/sovereign-stack/directives:ro
+      - /opt/sovereign-stack/vault_sync:/opt/sovereign-stack/vault_sync:ro
+    networks:
+      - sovereign_internal
+      - sovereign_public
+    depends_on:
+      - sebek-engine
+      - chromadb
+
+  sebek-engine:
+    image: ollama/ollama:latest
+    container_name: sebek_engine
+    restart: unless-stopped
+    environment:
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_FLASH_ATTENTION=1
+      - OLLAMA_MAX_LOADED_MODELS=2
+      - OLLAMA_KEEP_ALIVE=-1
+      - OLLAMA_NUM_THREAD=3
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - sovereign_internal
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: sovereign_chroma
+    restart: unless-stopped
+    environment:
+      - IS_PERSISTENT=TRUE
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - sovereign_internal
+
+  game-lobby:
+    image: node:20-alpine
+    container_name: sovereign_game_lobby
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install --legacy-peer-deps && npm start"
+    volumes:
+      - /opt/sovereign-stack/game:/app
+    networks:
+      - sovereign_public
+
+volumes:
+  caddy_data:
+    external: true
+  caddy_config:
+    external: true
+  open_webui:
+    external: true
+  ollama_data:
+    external: true
+  chroma_data:
+    external: true

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alibamu Nation — Social Lobby</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.87.0/dist/phaser.min.js"></script>
+  <style>
+    body { margin: 0; background: #0b0d12; color: #f5e6c8; font-family: system-ui, sans-serif; display: grid; place-items: center; height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+  <script>
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const socket = new WebSocket(`${proto}://${location.host}`);
+
+    class LobbyScene extends Phaser.Scene {
+      constructor() { super('LobbyScene'); }
+      create() {
+        this.add.text(400, 120, 'ALIBAMU NATION LOBBY', { fontSize: '32px', color: '#e5b95c' }).setOrigin(0.5);
+        this.statusText = this.add.text(400, 175, 'Connecting to lobby...', { fontSize: '18px', color: '#cbd5e1' }).setOrigin(0.5);
+        this.player = this.add.circle(400, 320, 18, 0xd97706);
+        this.cursors = this.input.keyboard.createCursorKeys();
+
+        socket.onmessage = (ev) => {
+          const data = JSON.parse(ev.data);
+          if (data.type === 'welcome') {
+            this.statusText.setText(`Connected • Players in Lobby: ${data.online}`);
+          }
+        };
+      }
+      update() {
+        if (this.cursors.left.isDown) this.player.x -= 4;
+        if (this.cursors.right.isDown) this.player.x += 4;
+        if (this.cursors.up.isDown) this.player.y -= 4;
+        if (this.cursors.down.isDown) this.player.y += 4;
+      }
+    }
+
+    new Phaser.Game({
+      type: Phaser.AUTO,
+      width: 800,
+      height: 540,
+      parent: 'game-container',
+      backgroundColor: '#131722',
+      scene: [LobbyScene]
+    });
+  </script>
+</body>
+</html>

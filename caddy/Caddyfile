@@ -1,0 +1,27 @@
+# 1. Unified Operator Dashboard (Open WebUI) + 8-Agent Command Hub API
+{$AI_DOMAIN} {
+    # Command Hub API & Execution Ledger (protected by Cloudflare Access JWT)
+    handle /api/agents* {
+        reverse_proxy command-api:4000
+    }
+    handle /api/agent-runs* {
+        reverse_proxy command-api:4000
+    }
+
+    # Open WebUI Frontend + WebSockets
+    handle {
+        reverse_proxy sovereign_webui:8080
+    }
+}
+
+# 2. Standalone Oracle of Tehuti Reader
+{$ORACLE_DOMAIN} {
+    root * /srv/tehuti
+    file_server
+    try_files {path} /index.html
+}
+
+# 3. Isolated Social/Gaming Lobby
+{$GAME_DOMAIN}, www.{$GAME_DOMAIN} {
+    reverse_proxy sovereign_game_lobby:3000
+}

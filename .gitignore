@@ -1,0 +1,9 @@
+.env
+*.bak
+*.bak-*
+openclaw-data/
+command-api-data/
+vault_sync/
+__pycache__/
+*.pyc
+.DS_Store

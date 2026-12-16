@@ -1,0 +1,11 @@
+use_default_settings: true
+server:
+  secret_key: "e8af95304897c5ef2c6cab000b1fbf88258f0518dffddfe76a62ad4da9de59ec"
+  bind_address: "0.0.0.0"
+  port: 8080
+  limiter: false
+  public_instance: false
+search:
+  formats:
+    - html
+    - json
