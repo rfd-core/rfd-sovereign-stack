@@ -37,7 +37,17 @@ AGENTS: Dict[str, Dict[str, Any]] = MANIFEST.get("agents", {})
 
 class ChatMessage(BaseModel):
     role: str
-    content: str
+    content: Optional[Any] = ""
+
+    def text_content(self) -> str:
+        if self.content is None:
+            return ""
+        if isinstance(self.content, list):
+            return " ".join(
+                p.get("text", "") if isinstance(p, dict) else str(p)
+                for p in self.content
+            )
+        return str(self.content)
 
 
 class ChatCompletionRequest(BaseModel):
@@ -176,7 +186,7 @@ async def chat_completions(req: ChatCompletionRequest, authorization: Optional[s
     temperature = req.temperature if req.temperature is not None else agent_cfg.get("temperature", 0.2)
 
     ollama_messages = [{"role": "system", "content": system_prompt}] + [
-        {"role": m.role, "content": m.content} for m in req.messages
+        {"role": m.role, "content": m.text_content()} for m in req.messages
     ]
 
     completion_id = f"chatcmpl-{uuid.uuid4().hex[:12]}"
